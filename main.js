@@ -1,4 +1,5 @@
-import {overlay,ease} from './overlay.js'
+import {frameCamera} from './camera.js'
+import {overlay} from './overlay.js'
 import {center} from './routes.js'
 import * as THREE from 'three'
 import {mapTexture} from './map.js'
@@ -49,15 +50,9 @@ scene.add(earth)
 const slider=document.querySelector('input')
 let time=0, playing=false, last=0
 function draw(){
-  const p=progress.value=ease((time-8.6)/8)
-  const turn=ease((time-16.6)/3.2)
-  const tilt=.47*p**3+.77*turn
-  const shift=.80*turn
-  camera.position.set(shift,10*Math.sin(tilt),10*Math.cos(tilt))
-  camera.lookAt(shift,0,0)
-  camera.zoom=.9/(1.84-.84*p+.16*Math.sin(Math.PI*p))
-  camera.updateProjectionMatrix()
-  // The first eight seconds change only the annotation layer.
+  const {p,turn}=frameCamera(camera,time)
+  progress.value=p
+  // Reuse the map layer while only aircraft and captions are moving.
   if(draw.previous!==p || draw.turn!==turn)renderer.render(scene,camera)
   draw.previous=p; draw.turn=turn
   overlay(time,p,camera,turn)

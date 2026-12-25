@@ -4,6 +4,7 @@ import {pose,departure,blueEnd,redEnd} from './flight.js'
 // Local +X points to the nose, +Y to port, +Z to the top of the cabin.
 function aircraft(color){
   const plane=new T.Group()
+  plane.scale.setScalar(1.16)
   const paint=new T.MeshStandardMaterial({color,roughness:.46})
   const white=new T.MeshStandardMaterial({color:0xffffff})
   const glass=new T.MeshStandardMaterial({color:0x102847})
@@ -27,9 +28,9 @@ function aircraft(color){
   oval(paint,0,0,8.4,29,2.6,1.2)
   for(const side of [-1,1]){
     const wing=(points,mat,z)=>foil(points.map(([x,y])=>[x,y*side]),mat,z)
-    wing([[17,5],[-13,47],[-20,47],[-9,5]],paint,-2)
-    wing([[11,7],[-11,38],[-15,38],[-7,7]],white,.1)
-    wing([[-32,3],[-47,21],[-53,21],[-47,2]],paint,1)
+    wing([[17,5],[-12,49],[-21,49],[-9,5]],paint,-2)
+    wing([[11,7],[-9,37],[-15,37],[-7,7]],white,.1)
+    wing([[-32,3],[-45,23],[-53,23],[-47,2]],paint,1)
     oval(paint,6,side*22,-4,10,4.3,4.3)
     oval(glass,14,side*22,-4,2.6,3.5,3.5)
     for(let i=-20;i<32;i+=6)oval(glass,i,side*6.3,6,1.45,1.2,1.2)
@@ -57,10 +58,11 @@ export function drawPlanes(ctx,time,p,view){
   const {renderer,camera,scene,models}=kit
   for(const [index,model] of models.entries()){
     const blue=index===1
-    const end=blue?blueEnd:redEnd
-    if(time>=end+.55)continue
+    // Hold the blue jet at JFK until the approaching red jet needs the space.
+    const fadeEnd=blue?blueEnd+1.08:redEnd+.55
+    if(time>=fadeEnd)continue
     const {pos,up,forward,left,f}=pose(blue,time,p)
-    const lift=10*Math.min(1,f*13,(1-f)*13)
+    const lift=12*Math.min(1,f*13,(1-f)*13)
     pos.addScaledVector(up,lift/(540*view.zoom)).project(view)
     model.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(forward,left,up))
       .premultiply(view.quaternion.clone().invert())
@@ -68,7 +70,7 @@ export function drawPlanes(ctx,time,p,view){
     renderer.render(scene,camera)
     scene.remove(model)
     ctx.save()
-    ctx.globalAlpha=Math.min(1,(end+.55-time)/.35)
+    ctx.globalAlpha=Math.min(1,(fadeEnd-time)/.35)
     ctx.shadowColor='#001328aa'
     ctx.shadowOffsetY=3+lift*.45
     ctx.shadowBlur=5

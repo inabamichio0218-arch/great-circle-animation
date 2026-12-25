@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {greatKm,rhumbKm,unit,kix,jfk,radius,merc} from './routes.js'
+import {greatKm,rhumbKm,unit,kix,jfk,radius,merc,inverse} from './routes.js'
 import {pose,blueEnd,redEnd,departure,constantRhumb,surface} from './flight.js'
-import {ease} from './overlay.js'
+import {frameCamera} from './camera.js'
 import {OrthographicCamera} from 'three'
 
 test('Equal surface speed, common endpoints and arrival order',()=>{
@@ -32,13 +32,7 @@ test('Both frames stay continuous and in view, including near the pole',()=>{
     let prev
     for(let i=0;i<=1500;i++){
       const t=departure+i/100
-      const p=ease((t-8.6)/8), turn=ease((t-16.6)/3.2)
-      const angle=.47*p**3+.77*turn
-      camera.position.set(.8*turn,10*Math.sin(angle),10*Math.cos(angle))
-      camera.lookAt(.8*turn,0,0)
-      camera.zoom=.9/(1.84-.84*p+.16*Math.sin(Math.PI*p))
-      camera.updateProjectionMatrix()
-      camera.updateMatrixWorld()
+      const {p}=frameCamera(camera,t)
       const frame=pose(blue,t,p)
       const v=frame.pos.clone().project(camera)
       assert.ok(Math.abs(v.x)*960<890 && Math.abs(v.y)*540<470)
@@ -46,6 +40,20 @@ test('Both frames stay continuous and in view, including near the pole',()=>{
       if(p===1)assert.ok(frame.pos.distanceTo(frame.up)<1e-8)
       if(prev)for(const key of ['forward','left','up'])assert.ok(prev[key].dot(frame[key])>.999)
       prev=frame
+    }
+  }
+})
+
+test('The sampled map stays in frame during the camera arc and pullback',()=>{
+  const camera=new OrthographicCamera(-16/9,16/9,1,-1,.1,30)
+  for(let tick=86;tick<=198;tick++){
+    const {p}=frameCamera(camera,tick/10)
+    for(let row=-20;row<=20;row++){
+      const lat=(1-p)*inverse(.26+1.84*row/20)+p*row*Math.PI/40
+      for(let col=-40;col<=40;col++){
+        const v=surface([Math.PI*col/40,lat],p).project(camera)
+        assert.ok(Math.abs(v.x)<.99 && Math.abs(v.y)<.98)
+      }
     }
   }
 })
