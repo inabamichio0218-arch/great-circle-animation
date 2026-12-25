@@ -2,11 +2,11 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>世界地図から地球儀へ</title>
+<title>関空からニューヨークへ</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#07192b;color:white;display:grid;place-content:center;height:100dvh;font:15px system-ui}
-canvas{display:block;width:min(100vw, (100dvh - 84px)*16/9);aspect-ratio:16/9;background:radial-gradient(ellipse at 48% 43%,#225475,#102d49 57%,#081a30)}
+canvas{display:block;width:100%;height:100%}#overlay{position:absolute;inset:0;pointer-events:none}main{position:relative;width:min(100vw, (100dvh - 84px)*16/9);aspect-ratio:16/9;background:radial-gradient(ellipse at 48% 43%,#225475,#102d49 57%,#081a30)}
 nav{display:flex;align-items:center;gap:12px;height:84px;padding:0 3%}
 button{font:inherit;color:inherit;border:1px solid #42617a;border-radius:9px;background:#14324b;padding:10px 16px;cursor:pointer}
 button:hover{border-color:white}
@@ -14,10 +14,10 @@ button:hover{border-color:white}
 input{flex:1;min-width:30px;accent-color:#72ebdb;cursor:pointer}
 output{font-variant-numeric:tabular-nums}
 .clean nav{display:none}
-.clean canvas{width:min(100vw,177.77777dvh);cursor:none}
+.clean main{width:min(100vw,177.77777dvh);cursor:none}
 @media(max-width:700px){nav{gap:4px;font-size:12px;padding:0}button{padding:8px 4px}output{display:none}}
 </style>
-<canvas></canvas>
+<main><canvas></canvas><canvas id="overlay" width="1920" height="1080"></canvas></main>
 <nav>
 <button id="play">▶ 再生</button><button id="pause">Ⅱ 一時停止</button>
 <button id="restart">↺ 最初から</button>

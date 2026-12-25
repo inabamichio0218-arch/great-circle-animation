@@ -1,3 +1,5 @@
+import {overlay,ease} from './overlay.js'
+import {center} from './routes.js'
 import * as THREE from 'three'
 import {mapTexture} from './map.js'
 
@@ -16,9 +18,9 @@ const material=new THREE.ShaderMaterial({
     const float PI=3.14159265359;
     void main(){
       float lon=(uv.x-.5)*2.*PI;
-      float m=(uv.y-.5)*3.68;
+      float m=(uv.y-.5)*3.68+.26;
       float lat=mix(atan(sinh(m)),(uv.y-.5)*PI,p);
-      geo=vec2(uv.x,lat/PI+.5);
+      geo=vec2(uv.x+${center/(2*Math.PI)},lat/PI+.5);
       // Bend each parallel into an arc, shrinking its radius toward the poles.
       float k=max(.00001,p);
       float a=k*lon;
@@ -26,7 +28,7 @@ const material=new THREE.ShaderMaterial({
       float x=r*sin(a)/k;
       float s=sin(.5*a);
       float z=r*(p-2.*s*s/k);
-      float y=mix(m,sin(lat),p);
+      float y=mix(m-.26,sin(lat),p);
       N=normalMatrix*vec3(sin(a)*cos(p*lat),sin(p*lat),cos(a)*cos(p*lat));
       gl_Position=projectionMatrix*modelViewMatrix*vec4(x,y,z,1.);
     }`,
@@ -47,36 +49,40 @@ scene.add(earth)
 const slider=document.querySelector('input')
 let time=0, playing=false, last=0
 function draw(){
-  const t=Math.min(time/8,1)
-  const p=progress.value=t*t*(3-2*t)
-  const spin=Math.max(0,time-8)
-  const yaw=p*.65+.13*(spin-1+Math.exp(-spin))
-  const tilt=.33*p*p
-  camera.position.set(10*Math.sin(yaw)*Math.cos(tilt),10*Math.sin(tilt),10*Math.cos(yaw)*Math.cos(tilt))
-  camera.lookAt(0,0,0)
-  camera.zoom=.89/(1.84-.84*p+.19*Math.sin(Math.PI*p))
+  const p=progress.value=ease((time-8)/8)
+  const turn=ease((time-16)/4)
+  const tilt=.47*p**3+.77*turn
+  const shift=.80*turn
+  camera.position.set(shift,10*Math.sin(tilt),10*Math.cos(tilt))
+  camera.lookAt(shift,0,0)
+  camera.zoom=.9/(1.84-.84*p+.16*Math.sin(Math.PI*p))
   camera.updateProjectionMatrix()
-  renderer.render(scene,camera)
+  // The first eight seconds change only the annotation layer.
+  if(!draw.flat || p>0)renderer.render(scene,camera)
+  draw.flat=p===0
+  overlay(time,p,camera,turn)
   slider.value=time
   document.querySelector('output').textContent=time.toFixed(1)+' / 24.0 秒'
 }
+let pending
 function frame(now){
   if(!playing)return
   time=Math.min(24,time+Math.max(0,now-last)/1000)
   last=now
   draw()
   if(time===24)playing=false
-  else requestAnimationFrame(frame)
+  else pending=requestAnimationFrame(frame)
 }
 function play(){
   if(time===24)time=0
   if(!playing){
+    cancelAnimationFrame(pending)
     playing=true
     last=performance.now()
-    requestAnimationFrame(frame)
+    pending=requestAnimationFrame(frame)
   }
 }
-function restart(){time=0;draw();play()}
+function restart(){playing=false;time=0;draw();play()}
 function toggle(){document.body.classList.toggle('clean')}
 document.querySelector('#play').onclick=play
 document.querySelector('#pause').onclick=()=>playing=false
@@ -91,3 +97,6 @@ window.onkeydown=e=>{
   if(e.code==='Space'){e.preventDefault();if(playing)playing=false;else play()}
 }
 draw()
+const options=new URLSearchParams(location.search)
+if(options.has('record'))toggle()
+if(options.has('autoplay'))play()
