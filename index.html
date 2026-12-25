@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="ja">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>関空からニューヨークへ</title>
@@ -17,15 +18,18 @@ output{font-variant-numeric:tabular-nums}
 .clean main{width:min(100vw,177.77777dvh);cursor:none}
 @media(max-width:700px){nav{gap:4px;font-size:12px;padding:0}button{padding:8px 4px}output{display:none}}
 </style>
+</head>
+<body>
 <main><canvas></canvas><canvas id="overlay" width="1920" height="1080"></canvas></main>
 <nav>
 <button id="play">▶ 再生</button><button id="pause">Ⅱ 一時停止</button>
 <button id="restart">↺ 最初から</button>
-<input aria-label="再生位置（秒）" type="range" min="0" max="24" step=".001" value="0">
+<input aria-label="再生位置（秒）" type="range" min="0" max="30" step=".001" value="0">
 <output></output>
 <button id="hide" title="H キーまたは画面をタップして戻る">収録モード</button>
 </nav>
 <script type="module" src="./main.js"></script>
+</body></html>
 </html>
 <!-- world-atlas
 Copyright 2013-2019 Michael Bostock

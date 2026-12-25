@@ -49,8 +49,8 @@ scene.add(earth)
 const slider=document.querySelector('input')
 let time=0, playing=false, last=0
 function draw(){
-  const p=progress.value=ease((time-8)/8)
-  const turn=ease((time-16)/4)
+  const p=progress.value=ease((time-8.6)/8)
+  const turn=ease((time-16.6)/3.2)
   const tilt=.47*p**3+.77*turn
   const shift=.80*turn
   camera.position.set(shift,10*Math.sin(tilt),10*Math.cos(tilt))
@@ -58,23 +58,23 @@ function draw(){
   camera.zoom=.9/(1.84-.84*p+.16*Math.sin(Math.PI*p))
   camera.updateProjectionMatrix()
   // The first eight seconds change only the annotation layer.
-  if(!draw.flat || p>0)renderer.render(scene,camera)
-  draw.flat=p===0
+  if(draw.previous!==p || draw.turn!==turn)renderer.render(scene,camera)
+  draw.previous=p; draw.turn=turn
   overlay(time,p,camera,turn)
   slider.value=time
-  document.querySelector('output').textContent=time.toFixed(1)+' / 24.0 秒'
+  document.querySelector('output').textContent=time.toFixed(1)+' / 30.0 秒'
 }
 let pending
 function frame(now){
   if(!playing)return
-  time=Math.min(24,time+Math.max(0,now-last)/1000)
+  time=Math.min(30,time+Math.max(0,now-last)/1000)
   last=now
   draw()
-  if(time===24)playing=false
+  if(time===30)playing=false
   else pending=requestAnimationFrame(frame)
 }
 function play(){
-  if(time===24)time=0
+  if(time===30)time=0
   if(!playing){
     cancelAnimationFrame(pending)
     playing=true

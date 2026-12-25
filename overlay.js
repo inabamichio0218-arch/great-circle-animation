@@ -1,5 +1,7 @@
-import {Vector3} from 'three'
-import {great, rhumb, greatKm, rhumbKm, kix, jfk, merc} from './routes.js'
+import {drawPlanes} from './planes.js'
+import {surface,departure,blueEnd,redEnd} from './flight.js'
+export {surface} from './flight.js'
+import {great, rhumb, greatKm, rhumbKm, kix, jfk} from './routes.js'
 
 const ctx=globalThis.document?.querySelector('#overlay')?.getContext('2d')
 const red='#e52639', blue='#104ce5', navy='#082440'
@@ -11,18 +13,6 @@ export function ease(x){
   return t*t*(3-2*t)
 }
 
-// Express the shader surface directly in geographic coordinates.
-// For a given latitude the interpolated height uses the original mesh row.
-export function surface([lon,lat],p){
-  let m=merc(lat)
-  for(let i=0;i<5 && p>0 && p<1;i++){
-    const f=(1-p)*Math.atan(Math.sinh(m))+p*(m-.26)*Math.PI/3.68-lat
-    m-=f/((1-p)/Math.cosh(m)+p*Math.PI/3.68)
-  }
-  const k=Math.max(.00001,p), a=k*lon, r=1-p+p*Math.cos(lat)
-  return new Vector3(r*Math.sin(a)/k,(1-p)*(m-.26)+p*Math.sin(lat),
-    r*(p-2*Math.sin(a/2)**2/k))
-}
 function box(x,y,w,h,r,color){
   ctx.beginPath()
   ctx.roundRect(x,y,w,h,r)
@@ -48,8 +38,17 @@ function marker([x,y],label,side){
     ctx.fill()
   }
 }
+function notice(blue,arrived,y){
+  const color=blue?'#093dcc':'#cd142d'
+  box(1264,y-58,610,116,24,arrived?color:'white')
+  text((blue?'大圏航路':'等角航路')+(arrived?' 到着！':' 飛行中'),1569,y,51,arrived?'white':color)
+}
 function panel(){
   const km=value=>value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' km'
+  text('大圏航路のほうが',1569,257,42)
+  text(km(rhumbKm-greatKm).replace(' ','')+'短い！',1569,330,61,'#ffdf77')
+  ctx.save()
+  ctx.translate(0,70)
   box(1264,353,610,374,30,'#f5fbff')
   for(const [i,color,name,value] of [[0,red,'等角航路',rhumbKm],[1,blue,'大圏航路',greatKm]]){
     const y=426+i*96
@@ -60,6 +59,7 @@ function panel(){
   box(1312,582,514,2,1,'#bfd4e1')
   text('距離の差',1312,650,36,navy,'left')
   text(km(rhumbKm-greatKm),1838,650,46,navy,'right')
+  ctx.restore()
 }
 export function overlay(time,p,camera,turn){
   ctx.canvas.style.visibility=time<=.8?"hidden":"visible"
@@ -85,7 +85,16 @@ export function overlay(time,p,camera,turn){
   ctx.globalAlpha=ease((time-.8)/.6)
   marker(screen(kix),'関空',-1)
   marker(screen(jfk),'ニューヨーク',1)
-  ctx.globalAlpha=ease((turn-.72)/.28)
-  if(turn>.72)panel()
+  ctx.globalAlpha=1
+  drawPlanes(ctx,time,p,camera)
+  if(time>18.9 && time<24.7){
+    ctx.globalAlpha=ease((time-18.9)/.8)*ease((24.7-time)/.45)
+    notice(true,time>=blueEnd,460)
+    notice(false,time>=redEnd,620)
+  }
+  if(time>=24.7){
+    ctx.globalAlpha=ease((time-24.7)/.6)
+    panel()
+  }
   ctx.globalAlpha=1
 }
