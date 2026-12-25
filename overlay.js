@@ -42,21 +42,19 @@ function notice(blue,arrived,y){
 }
 function panel(){
   const km=value=>value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' km'
-  text('大圏航路のほうが',1536,234,44)
-  text(km(rhumbKm-greatKm).replace(' ','')+'短い！',1536,318,68,'#ffdf77')
-  ctx.save()
-  ctx.translate(0,70)
-  box(1204,338,664,416,32,'white')
+  text('大圏航路のほうが',1498,212,44)
+  text(km(rhumbKm-greatKm).replace(' ','')+'短い！',1498,320,82,'#ffdf77')
+  // Keep the upper left corner below the New York label.
+  box(1100,458,796,500,36,'white')
   for(const [i,color,name,value] of [[0,red,'等角航路',rhumbKm],[1,blue,'大圏航路',greatKm]]){
-    const y=421+i*109
-    box(1246,y-6,54,12,6,color)
-    text(name,1318,y,37,navy,'left')
-    text(km(value),1824,y,41,i?'#103dc0':'#c51c32','right')
+    const y=549+i*142
+    box(1142,y-7,50,14,7,color)
+    text(name,1210,y,56,navy,'left')
+    text(km(value),1852,y,57,i?'#103dc0':'#c51c32','right')
   }
-  box(1246,603,578,2,1,'#bfd4e1')
-  text('距離の差',1246,676,37,navy,'left')
-  text(km(rhumbKm-greatKm),1824,676,48,navy,'right')
-  ctx.restore()
+  box(1142,770,710,3,1,'#bfd4e1')
+  text('距離の差',1142,862,56,navy,'left')
+  text(km(rhumbKm-greatKm),1852,862,67,navy,'right')
 }
 export function overlay(time,p,camera,turn){
   ctx.canvas.style.visibility=time<=.8?"hidden":"visible"
